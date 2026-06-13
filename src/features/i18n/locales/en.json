@@ -730,6 +730,7 @@
   },
   "ui": {
     "view": {
+      "loading": "Loading calendar…",
       "errors": {
         "cacheNotLoaded": "Obsidian Fellow event cache not loaded.",
         "viewEnhancerNotInitialized": "Obsidian Fellow view enhancer not initialized.",

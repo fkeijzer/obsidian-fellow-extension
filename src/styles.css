@@ -108,3 +108,21 @@
 .u-muted {
   color: var(--text-muted);
 }
+
+.full-calendar-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-size: 0.95em;
+}
+
+/* The calendar container fills the full height of the view, so FullCalendar's
+   height:'100%' has something to measure against (otherwise it falls back to a
+   too-short, width-based height in a narrow sidebar). */
+.full-calendar-container {
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}

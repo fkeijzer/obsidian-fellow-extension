@@ -13,6 +13,7 @@ import { PLUGIN_SLUG, CalendarInfo } from '../types';
 import { UpdateViewCallback } from '../core/EventCache';
 import { ViewEnhancer } from '../core/ViewEnhancer';
 import { createDateNavigation, DateNavigation } from '../features/navigation/DateNavigation';
+import { t } from '../features/i18n/i18n';
 
 // --- TERUGGEPLAATST: Helper functie voor de kleuren van afspraken ---
 export function getCalendarColors(color: string | null | undefined): {
@@ -62,6 +63,33 @@ export class CalendarView extends ItemView {
   getDisplayText() { return this.inSidebar ? 'Calendar' : 'Obsidian Fellow'; }
 
   onOpen(): Promise<void> {
+    const container = this.containerEl.children[1];
+    container.empty();
+
+    // If Obsidian is still starting up (the view is being restored from the
+    // previous session), defer the heavy work — populating the cache, loading
+    // FullCalendar and rendering — until Obsidian has finished the rest of its
+    // layout. This keeps the calendar from blocking startup so Obsidian appears
+    // immediately.
+    if (!this.app.workspace.layoutReady) {
+      container.createDiv({ cls: 'full-calendar-loading', text: t('view.loading') });
+      this.app.workspace.onLayoutReady(() => {
+        void this.renderCalendarView().then(() => {
+          // On a normal (synchronous) open, Obsidian fires onResize() itself
+          // after restoring the layout, which sets the correct height and — in a
+          // narrow sidebar — switches to day view. After a deferred render that
+          // moment has already passed, so we apply that responsive layout once
+          // here ourselves.
+          requestAnimationFrame(() => this.onResize());
+        });
+      });
+      return Promise.resolve();
+    }
+
+    return this.renderCalendarView();
+  }
+
+  private renderCalendarView(): Promise<void> {
     return (async () => {
       await this.plugin.loadSettings();
       if (!this.plugin.cache) return;
@@ -71,7 +99,7 @@ export class CalendarView extends ItemView {
 
       const container = this.containerEl.children[1];
       container.empty();
-      const calendarEl = container.createEl('div');
+      const calendarEl = container.createEl('div', { cls: 'full-calendar-container' });
 
       if (this.plugin.settings.calendarSources.filter((s: CalendarInfo) => s.type !== 'FOR_TEST_ONLY').length === 0) {
         renderOnboarding(this.plugin, calendarEl);
