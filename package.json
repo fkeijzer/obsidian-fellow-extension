@@ -1,6 +1,6 @@
 {
   "name": "obsidian-fellow-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Obsidian integration with calendar and meeting notes",
   "main": "main.js",
   "scripts": {

@@ -1,7 +1,7 @@
 {
   "id": "obsidian-fellow-extension",
   "name": "Obsidian - Fellow Extensie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "0.16.3",
   "description": "A clear Calendar extension focussed on providing a Fellow-like note creatio.",
   "author": "Flip Keijzer",

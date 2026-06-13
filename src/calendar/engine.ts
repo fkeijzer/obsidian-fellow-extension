@@ -326,7 +326,11 @@ export async function renderCalendar(
       (isNarrow ? 'timeGrid3Days' : 'timeGridWeek'),
     nowIndicator: true,
     scrollTimeReset: false,
-    dayMaxEvents: settings?.dayMaxEvents !== undefined ? settings.dayMaxEvents : true, 
+    // Always fill the container's full height (instead of the default
+    // width-based aspectRatio, which becomes too short in a narrow sidebar).
+    height: '100%',
+    expandRows: true,
+    dayMaxEvents: settings?.dayMaxEvents !== undefined ? settings.dayMaxEvents : true,
     headerToolbar,
     footerToolbar,
     views,
