@@ -57,9 +57,15 @@ export async function openFileForEvent(
       await vault.createFolder(folderPath);
     }
 
-    // Create a safe filename by removing illegal characters
-    const safeTitle = title.replace(/[\\/:*?"<>|]/g, ''); 
-    const filePath = `${folderPath}/${safeTitle}.md`;
+    // Extract the event date (yyyy-mm-dd) for both the filename prefix and the
+    // template placeholder.
+    const rawDate = (details.event as any).date || (details.event as any).start || new Date().toISOString();
+    const eventDateStr = typeof rawDate === 'string' ? rawDate.split('T')[0] : new Date(rawDate).toISOString().split('T')[0];
+
+    // Create a safe filename in the form "yyyy-mm-dd - meeting_name" by removing
+    // illegal characters from the title.
+    const safeTitle = title.replace(/[\\/:*?"<>|]/g, '').trim();
+    const filePath = `${folderPath}/${eventDateStr} - ${safeTitle}.md`;
 
     let fileContent = '';
 
@@ -69,10 +75,6 @@ export async function openFileForEvent(
 
       if (templateFile instanceof TFile) {
         let rawContent = await vault.read(templateFile);
-        
-        // Extract the date for the template placeholder
-        const rawDate = (details.event as any).date || (details.event as any).start || new Date().toISOString();
-        const eventDateStr = typeof rawDate === 'string' ? rawDate.split('T')[0] : new Date(rawDate).toISOString().split('T')[0];
 
         // Replace placeholders (Supporting both new and legacy tags)
         rawContent = rawContent.replace(/{ outlookId }/g, stableId);
